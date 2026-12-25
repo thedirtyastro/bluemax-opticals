@@ -7,6 +7,8 @@ and Framer Motion.
 ## Run it locally
 
 ```bash
+git clone https://github.com/thedirtyastro/bluemax-opticals.git
+cd bluemax-opticals
 npm install
 npm run dev
 ```
