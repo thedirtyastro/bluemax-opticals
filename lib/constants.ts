@@ -65,4 +65,4 @@ export const business = {
   instagramHandle: null as string | null,
 };
 
-export const siteUrl = "https://www.bluemaxopticals.com"; // placeholder — replace with the live domain before launch
+export const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.bluemaxopticals.com"; // replace with the live domain before launch

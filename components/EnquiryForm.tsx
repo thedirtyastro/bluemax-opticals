@@ -1,151 +1,64 @@
 "use client";
 
-import { FormEvent, useState } from "react";
-import Container from "./ui/Container";
-import Reveal from "./ui/Reveal";
-import Button from "./ui/Button";
-import { CheckIcon, WhatsAppIcon, PhoneIcon } from "./ui/Icons";
+import { useState, type FormEvent } from "react";
 import { business } from "@/lib/constants";
+import { reasons } from "@/lib/content";
 
-const reasons = [
-  "I need new glasses",
-  "I need sunglasses",
-  "I need contact lenses",
-  "I need progressive lenses",
-  "I want an eye test",
-  "I need help choosing frames",
-  "I have another question",
-];
-
-export default function EnquiryForm() {
-  const [reason, setReason] = useState(reasons[0]);
-  const [name, setName] = useState("");
-  const [phone, setPhone] = useState("");
-  const [when, setWhen] = useState("");
-  const [message, setMessage] = useState("");
-  const [submitted, setSubmitted] = useState(false);
+export function EnquiryForm() {
   const [error, setError] = useState("");
+  const [link, setLink] = useState("");
 
-  function handleSubmit(e: FormEvent) {
-    e.preventDefault();
-    if (!name.trim() || !phone.trim()) {
-      setError("Please share your name and phone number so we can reach you.");
-      return;
-    }
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    const get = (key: string) => String(data.get(key) ?? "").trim();
+    if (!get("name") || get("phone").replace(/\D/g, "").length < 10)
+      return setError("Add your name and a phone number with at least 10 digits.");
     setError("");
-
-    const lines = [
-      `Hi Bluemax Opticals, I have an enquiry.`,
-      `Reason: ${reason}`,
-      `Name: ${name}`,
-      `Phone: ${phone}`,
-      when ? `Preferred date/time: ${when}` : "",
-      message ? `Message: ${message}` : "",
-    ].filter(Boolean);
-
-    const url = `https://wa.me/${business.whatsappNumber}?text=${encodeURIComponent(
-      lines.join("\n")
-    )}`;
-
+    const message = [
+      `Hi ${business.name}, I have an enquiry.`,
+      `Reason: ${get("reason")}`,
+      `Name: ${get("name")}`,
+      `Phone: ${get("phone")}`,
+      get("when") && `Preferred time: ${get("when")}`,
+      get("message") && `Message: ${get("message")}`,
+    ]
+      .filter(Boolean)
+      .join("\n");
+    const url = `https://wa.me/${business.whatsappNumber}?text=${encodeURIComponent(message)}`;
     window.open(url, "_blank", "noopener,noreferrer");
-    setSubmitted(true);
+    setLink(url);
   }
 
-  if (submitted) {
+  if (link) {
     return (
-      <div className="rounded-2xl border border-ink/10 bg-white p-10 text-center">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-cobalt/10 text-cobalt">
-          <CheckIcon />
-        </div>
-        <h3 className="mt-5 font-display text-2xl font-bold text-ink">Enquiry ready to send</h3>
-        <p className="mx-auto mt-2 max-w-sm text-charcoal/70">
-          We've opened WhatsApp with your details filled in — just hit send
-          and the store will get back to you directly.
-        </p>
-        <div className="mt-6 flex flex-wrap justify-center gap-3">
-          <Button href={business.whatsappHref} variant="secondary" external icon={<WhatsAppIcon className="h-4 w-4" />}>
-            Open WhatsApp again
-          </Button>
-          <Button href={business.phoneHref} variant="ghost" icon={<PhoneIcon className="h-4 w-4" />}>
-            Or call the store
-          </Button>
+      <div role="status" className="panel">
+        <h3>Your message is ready in WhatsApp</h3>
+        <p>Press send there and the store will reply.</p>
+        <div className="actions">
+          <a href={link} target="_blank" rel="noopener noreferrer" className="button">Open WhatsApp again</a>
+          <button type="button" className="button button-quiet" onClick={() => setLink("")}>Change details</button>
         </div>
       </div>
     );
   }
 
   return (
-    <form onSubmit={handleSubmit} className="rounded-2xl border border-ink/10 bg-white p-6 md:p-9">
-      <p className="text-sm font-semibold text-ink">What can we help you with?</p>
-      <div className="mt-4 flex flex-wrap gap-2">
-        {reasons.map((r) => (
-          <button
-            type="button"
-            key={r}
-            onClick={() => setReason(r)}
-            aria-pressed={reason === r}
-            className={`rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
-              reason === r
-                ? "border-ink bg-ink text-ivory"
-                : "border-ink/15 text-ink hover:border-ink/40"
-            }`}
-          >
-            {r}
-          </button>
-        ))}
-      </div>
-
-      <div className="mt-7 grid gap-5 sm:grid-cols-2">
-        <label className="block">
-          <span className="text-sm font-semibold text-ink">Name</span>
-          <input
-            required
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            className="mt-2 w-full rounded-lg border border-ink/15 bg-ivory px-4 py-3 text-charcoal outline-none focus:border-cobalt"
-            placeholder="Your name"
-          />
-        </label>
-        <label className="block">
-          <span className="text-sm font-semibold text-ink">Phone</span>
-          <input
-            required
-            type="tel"
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-            className="mt-2 w-full rounded-lg border border-ink/15 bg-ivory px-4 py-3 text-charcoal outline-none focus:border-cobalt"
-            placeholder="Your phone number"
-          />
-        </label>
-        <label className="block sm:col-span-2">
-          <span className="text-sm font-semibold text-ink">Preferred date / time (optional)</span>
-          <input
-            value={when}
-            onChange={(e) => setWhen(e.target.value)}
-            className="mt-2 w-full rounded-lg border border-ink/15 bg-ivory px-4 py-3 text-charcoal outline-none focus:border-cobalt"
-            placeholder="e.g. Saturday afternoon"
-          />
-        </label>
-        <label className="block sm:col-span-2">
-          <span className="text-sm font-semibold text-ink">Message (optional)</span>
-          <textarea
-            value={message}
-            onChange={(e) => setMessage(e.target.value)}
-            rows={3}
-            className="mt-2 w-full resize-none rounded-lg border border-ink/15 bg-ivory px-4 py-3 text-charcoal outline-none focus:border-cobalt"
-            placeholder="Anything else we should know?"
-          />
-        </label>
-      </div>
-
-      {error && <p className="mt-4 text-sm text-red-600">{error}</p>}
-
-      <Button type="submit" className="mt-7 w-full sm:w-auto">
-        Send enquiry
-      </Button>
-      <p className="mt-3 text-xs text-charcoal/50">
-        Sends straight to our WhatsApp — no account needed.
-      </p>
+    <form onSubmit={submit} noValidate className="panel form">
+      <fieldset className="wide">
+        <legend>What do you need?</legend>
+        <div className="chips">
+          {reasons.map((reason, index) => (
+            <label key={reason}><input type="radio" name="reason" value={reason} defaultChecked={index === 0} /><span>{reason}</span></label>
+          ))}
+        </div>
+      </fieldset>
+      <label className="field"><span>Name</span><input name="name" autoComplete="name" required /></label>
+      <label className="field"><span>Phone</span><input name="phone" type="tel" autoComplete="tel" required /></label>
+      <label className="field wide"><span>When suits you? (optional)</span><input name="when" /></label>
+      <label className="field wide"><span>Anything else? (optional)</span><textarea name="message" rows={3} /></label>
+      {error && <p role="alert" className="form-error wide">{error}</p>}
+      <button type="submit" className="button wide">Continue in WhatsApp</button>
     </form>
   );
 }

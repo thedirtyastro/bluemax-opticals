@@ -5,7 +5,7 @@ export function localBusinessSchema() {
     "@context": "https://schema.org",
     "@type": "Optician",
     name: business.name,
-    image: `${siteUrl}/og-image.jpg`,
+    image: `${siteUrl}/opengraph-image.jpg`,
     "@id": siteUrl,
     url: siteUrl,
     telephone: business.phone,
@@ -25,20 +25,5 @@ export function localBusinessSchema() {
     },
     areaServed: business.serviceArea.join(", "),
     sameAs: [] as string[],
-  };
-}
-
-export function faqSchema(items: { question: string; answer: string }[]) {
-  return {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: items.map((item) => ({
-      "@type": "Question",
-      name: item.question,
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: item.answer,
-      },
-    })),
   };
 }
