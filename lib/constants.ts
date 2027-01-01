@@ -65,4 +65,7 @@ export const business = {
   instagramHandle: null as string | null,
 };
 
-export const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.bluemaxopticals.com"; // replace with the live domain before launch
+/** Uses NEXT_PUBLIC_SITE_URL only when it is a full address, so a blank value cannot break the build. */
+const configuredUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim() ?? "";
+// The fallback is a guess: replace it with the live domain before launch.
+export const siteUrl = /^https?:\/\/\S+$/.test(configuredUrl) ? configuredUrl : "https://www.bluemaxopticals.com";
